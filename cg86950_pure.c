@@ -70,17 +70,20 @@ static void rlinef(const char *fmt, ...)
 static const char *home_documents(void)
 {
     static char docs[1024];
-    /* Class-D: use the cwd (set by the DVT launch = the app's own Documents dir) */
-    char cwd[768];
-    if (getcwd(cwd, sizeof(cwd))) {
-        snprintf(docs, sizeof(docs), "%s", cwd);
-        return docs;
-    }
-    /* Class-B: the getenv class (DVT's CFFIXED_USER_HOME) */
+    /* Class-B first: the DVT/go-ios env points at the app's data container -
+       the same path the report is written to. cwd is only a fallback: under
+       `ios launch` it is "/", which silently made every round miss the
+       payloads staged in Documents. */
     const char *home = getenv("CFFIXED_USER_HOME");
     if (!home || !*home) home = getenv("HOME");
     if (home && *home) {
         snprintf(docs, sizeof(docs), "%s/Documents", home);
+        return docs;
+    }
+    /* Class-D fallback: the cwd (if a launcher ever sets it to Documents) */
+    char cwd[768];
+    if (getcwd(cwd, sizeof(cwd))) {
+        snprintf(docs, sizeof(docs), "%s", cwd);
         return docs;
     }
     snprintf(docs, sizeof(docs), "/var/mobile");
