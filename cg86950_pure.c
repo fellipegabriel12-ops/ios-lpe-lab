@@ -179,7 +179,11 @@ static void fire_round(const char *name, const char *round_label)
                     rlinef("  drawing PDF page %zu (the draw chain fires the shading)",
                            pg);
                     /* the draw itself goes through CGPDFScannerScan -> op_sh ->
-                       the shading's /Function the crafted file chooses. */
+                       the shading's /Function the crafted file chooses.
+                       NOTE: CGPDFDocumentGetPage returns a page owned by the
+                       document; releasing it here over-released and crashed in
+                       CGPDFDocumentFinalize. Balance with a retain instead. */
+                    CGPDFPageRetain(page);
                     CGPDFPageRelease(page);
                 }
                 rlinef("  PDF draw returned - releasing the document now");
